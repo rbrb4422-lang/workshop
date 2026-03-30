@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام إدارة الكراج</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Cairo',sans-serif;background:#0F1117;color:#E2E8F0;min-height:100vh}
+  ::-webkit-scrollbar{width:5px;height:5px}
+  ::-webkit-scrollbar-track{background:#1A1D27}
+  ::-webkit-scrollbar-thumb{background:#FF6B2B;border-radius:10px}
+  .app{display:flex;min-height:100vh}
+  .sidebar{width:240px;background:#13151F;border-left:1px solid #2D3148;padding:16px 10px;display:flex;flex-direction:column;gap:3px;position:sticky;top:0;height:100vh;overflow-y:auto;flex-shrink:0}
+  .logo{padding:10px 8px 18px;border-bottom:1px solid #2D3148;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+  .logo-icon{width:40px;height:40px;background:linear-gradient(135deg,#FF6B2B,#FF8C42);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+  .logo-text{font-size:15px;font-weight:800;color:#FF6B2B}
+  .logo-sub{font-size:10px;color:#64748B}
+  .user-box{padding:10px;background:rgba(255,107,43,0.05);border-radius:10px;margin-bottom:12px;border:1px solid rgba(255,107,43,0.15)}
+  .nav-item{transition:all .2s;cursor:pointer;border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:10px;color:#94A3B8;font-size:14px;font-weight:500;border:1px solid transparent;position:relative}
+  .nav-item:hover{background:rgba(255,107,43,0.1);color:#FF6B2B}
+  .nav-item.active{background:linear-gradient(135deg,rgba(255,107,43,0.25),rgba(255,107,43,0.1));color:#FF6B2B;border-color:rgba(255,107,43,0.3)}
+  .nav-badge{margin-right:auto;background:#EF4444;color:#fff;border-radius:10px;padding:1px 7px;font-size:10px;font-weight:700}
+  .nav-badge.yellow{background:#F59E0B}
+  .main{flex:1;overflow-x:hidden;min-width:0}
+  .topbar{background:#13151F;border-bottom:1px solid #2D3148;padding:12px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100}
+  .page-title{font-size:18px;font-weight:800;flex:1}
+  .date-txt{font-size:12px;color:#64748B}
+  .content{padding:24px}
+  .card{background:#1A1D27;border:1px solid #2D3148;border-radius:14px}
+  .btn{cursor:pointer;border:none;border-radius:8px;font-family:'Cairo',sans-serif;font-weight:600;font-size:13px;padding:9px 18px;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+  .btn-primary{background:linear-gradient(135deg,#FF6B2B,#FF8C42);color:#fff}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 15px rgba(255,107,43,0.4)}
+  .btn-secondary{background:#2D3148;color:#94A3B8}
+  .btn-secondary:hover{background:#363B5C;color:#E2E8F0}
+  .btn-danger{background:rgba(239,68,68,0.15);color:#EF4444;border:1px solid rgba(239,68,68,0.3)}
+  .btn-danger:hover{background:rgba(239,68,68,0.25)}
+  .btn-success{background:rgba(16,185,129,0.15);color:#10B981;border:1px solid rgba(16,185,129,0.3)}
+  .btn-success:hover{background:rgba(16,185,129,0.25)}
+  .btn-sm{padding:5px 10px;font-size:12px}
+  .inp{background:#0F1117;border:1px solid #2D3148;border-radius:8px;color:#E2E8F0;padding:9px 12px;font-size:13px;font-family:'Cairo',sans-serif;width:100%;outline:none;transition:border-color .2s}
+  .inp:focus{border-color:#FF6B2B}
+  select.inp option{background:#1A1D27}
+  .lbl{font-size:12px;color:#64748B;margin-bottom:5px;font-weight:600;display:block}
+  .badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .g-auto{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+  .g-auto-card{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+  .flex{display:flex;align-items:center;gap:12px}
+  .flex-between{display:flex;align-items:center;justify-content:space-between}
+  .stat-card{background:#1A1D27;border:1px solid #2D3148;border-radius:14px;padding:20px;position:relative;overflow:hidden}
+  .stat-bar{position:absolute;top:0;right:0;width:4px;height:100%;border-radius:0}
+  .tbl{width:100%;border-collapse:collapse}
+  .tbl th{padding:12px 14px;font-size:12px;color:#64748B;font-weight:700;text-align:right;white-space:nowrap;background:#13151F}
+  .tbl td{padding:11px 14px;font-size:13px;border-bottom:1px solid #1E2235}
+  .tbl tr:hover td{background:rgba(255,107,43,0.03)}
+  .tbl-wrap{overflow-x:auto}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .form-field{margin-bottom:14px}
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+  .modal{background:#1A1D27;border:1px solid #2D3148;border-radius:18px;width:100%;max-width:580px;max-height:90vh;overflow-y:auto;padding:28px}
+  .modal h2{font-size:18px;font-weight:800;margin-bottom:22px;color:#FF6B2B}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:12px 28px;border-radius:30px;font-size:14px;font-weight:700;z-index:9999;animation:slideUp .3s ease}
+  @keyframes slideUp{from{transform:translateX(-50%) translateY(20px);opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1}}
+  .pulse{animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+  .dark-box{background:#0F1117;border-radius:8px;padding:10px}
+  .bar-track{background:#0F1117;border-radius:4px;height:6px;margin-top:4px}
+  .bar-fill{height:100%;border-radius:4px;transition:width .5s}
+  .hidden{display:none}
+  .tag{background:#0F1117;border-radius:6px;padding:3px 8px;font-size:11px;color:#94A3B8;display:inline-block}
+  .section-title{font-size:15px;font-weight:700;margin-bottom:16px}
+  .mb8{margin-bottom:8px}
+  .mb16{margin-bottom:16px}
+  .mb20{margin-bottom:20px}
+  .mt12{margin-top:12px}
+  .mt20{margin-top:20px}
+  .p20{padding:20px}
+  .gap8{gap:8px}
+  .gap10{gap:10px}
+  .gap14{gap:14px}
+  .orange{color:#FF6B2B}
+  .gray{color:#64748B}
+  .green{color:#10B981}
+  .red{color:#EF4444}
+  .yellow{color:#F59E0B}
+  .blue{color:#3B82F6}
+  .fw9{font-weight:900}
+  .fw7{font-weight:700}
+  .fs11{font-size:11px}
+  .fs12{font-size:12px}
+  .fs14{font-size:14px}
+  .fs16{font-size:16px}
+  .fs18{font-size:18px}
+  .fs20{font-size:20px}
+  .fs24{font-size:24px}
+  .fs32{font-size:32px}
+  .low-stock-row td{background:rgba(239,68,68,0.04) !important}
+  @media(max-width:768px){.sidebar{width:200px}.g3,.g4{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}.form-row{grid-template-columns:1fr}}
+  @media(max-width:540px){.sidebar{position:fixed;z-index:200;height:100vh}.g-auto{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="logo">
+      <div class="logo-icon">🔧</div>
+      <div>
+        <div class="logo-text">نظام الكراج</div>
+        <div class="logo-sub">إدارة صيانة المركبات</div>
+      </div>
+    </div>
+    <div class="user-box">
+      <div style="font-size:13px;font-weight:700">أحمد محمد السالم</div>
+      <div class="orange fs11">مدير النظام</div>
+    </div>
+    <div class="nav-item active" onclick="navigate('dashboard')" id="nav-dashboard">
+      <span>⊞</span><span>لوحة التحكم</span>
+    </div>
+    <div class="nav-item" onclick="navigate('requests')" id="nav-requests">
+      <span>🔧</span><span>طلبات الصيانة</span>
+      <span class="nav-badge yellow" id="badge-requests">0</span>
+    </div>
+    <div class="nav-item" onclick="navigate('vehicles')" id="nav-vehicles">
+      <span>🚗</span><span>السيارات</span>
+    </div>
+    <div class="nav-item" onclick="navigate('workorders')" id="nav-workorders">
+      <span>📋</span><span>أوامر العمل</span>
+    </div>
+    <div class="nav-item" onclick="navigate('parts')" id="nav-parts">
+      <span>⚙️</span><span>قطع الغيار</span>
+      <span class="nav-badge" id="badge-parts" style="display:none">0</span>
+    </div>
+    <div class="nav-item" onclick="navigate('employees')" id="nav-employees">
+      <span>👤</span><span>الموظفون</span>
+    </div>
+    <div class="nav-item" onclick="navigate('suppliers')" id="nav-suppliers">
+      <span>🏭</span><span>الموردون</span>
+    </div>
+    <div class="nav-item" onclick="navigate('technicians')" id="nav-technicians">
+      <span>👨‍🔧</span><span>الفنيون</span>
+    </div>
+    <div class="nav-item" onclick="navigate('reports')" id="nav-reports">
+      <span>📊</span><span>التقارير</span>
+    </div>
+    <div style="margin-top:auto;padding-top:16px;border-top:1px solid #2D3148;font-size:11px;color:#475569;text-align:center">
+      نسخة 2.0 | 2025
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <button class="btn btn-secondary btn-sm" onclick="toggleSidebar()">☰</button>
+      <div class="page-title" id="page-title">⊞ لوحة التحكم</div>
+      <div class="date-txt" id="today-date"></div>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast hidden" id="toast"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay hidden" id="modal-overlay" onclick="closeModal()">
+  <div class="modal" onclick="event.stopPropagation()" id="modal-body"></div>
+</div>
+
+<script>
+// =============================================
+// DATA
+// =============================================
+let DB = {
+  employees: [
+    {id:'EMP001',name:'أحمد محمد السالم',dept:'تقنية المعلومات',phone:'0501234567',email:'ahmed@company.com'},
+    {id:'EMP002',name:'فاطمة علي الزهراني',dept:'الموارد البشرية',phone:'0559876543',email:'fatima@company.com'},
+    {id:'EMP003',name:'خالد عبدالله المطيري',dept:'المالية',phone:'0507654321',email:'khaled@company.com'},
+    {id:'EMP004',name:'سارة حمد العتيبي',dept:'المشتريات',phone:'0551234567',email:'sara@company.com'},
+  ],
+  vehicles: [
+    {id:'VEH001',plate:'أ ب ج 1234',make:'تويوتا',model:'كامري',year:'2021',color:'أبيض',ownerId:'EMP001',km:'45000',status:'active'},
+    {id:'VEH002',plate:'د هـ و 5678',make:'هيونداي',model:'سوناتا',year:'2022',color:'فضي',ownerId:'EMP002',km:'32000',status:'active'},
+    {id:'VEH003',plate:'ز ح ط 9012',make:'نيسان',model:'ألتيما',year:'2020',color:'أسود',ownerId:'EMP003',km:'67000',status:'maintenance'},
+    {id:'VEH004',plate:'ي ك ل 3456',make:'كيا',model:'سبورتاج',year:'2023',color:'أزرق',ownerId:'EMP004',km:'18000',status:'active'},
+  ],
+  requests: [
+    {id:'REQ001',vehicleId:'VEH001',employeeId:'EMP001',type:'صيانة دورية',description:'تغيير زيت المحرك وفلتر الهواء',priority:'medium',status:'completed',date:'2025-01-10',completedDate:'2025-01-12',notes:'تم التنفيذ بنجاح'},
+    {id:'REQ002',vehicleId:'VEH003',employeeId:'EMP003',type:'إصلاح عطل',description:'صوت غريب في المحرك عند التشغيل',priority:'high',status:'in-progress',date:'2025-01-20',completedDate:null,notes:'جاري الفحص'},
+    {id:'REQ003',vehicleId:'VEH002',employeeId:'EMP002',type:'فحص دوري',description:'فحص السيارة قبل رحلة طويلة',priority:'low',status:'pending',date:'2025-01-22',completedDate:null,notes:''},
+    {id:'REQ004',vehicleId:'VEH004',employeeId:'EMP004',type:'تغيير إطارات',description:'تغيير الإطارات الأمامية',priority:'medium',status:'pending',date:'2025-01-23',completedDate:null,notes:''},
+  ],
+  parts: [
+    {id:'PRT001',name:'زيت محرك 5W-30',category:'زيوت',brand:'Castrol',unit:'لتر',price:25,stock:150,minStock:30,supplier:'شركة الجبر',partNo:'OIL-5W30'},
+    {id:'PRT002',name:'فلتر زيت',category:'فلاتر',brand:'Bosch',unit:'قطعة',price:45,stock:80,minStock:20,supplier:'مؤسسة النصر',partNo:'FLT-OIL'},
+    {id:'PRT003',name:'فلتر هواء',category:'فلاتر',brand:'Mann',unit:'قطعة',price:55,stock:60,minStock:15,supplier:'مؤسسة النصر',partNo:'FLT-AIR'},
+    {id:'PRT004',name:'بطارية 70 أمبير',category:'كهرباء',brand:'AC Delco',unit:'قطعة',price:380,stock:12,minStock:5,supplier:'شركة اليامي',partNo:'BAT-70A'},
+    {id:'PRT005',name:'تيل فرامل أمامي',category:'فرامل',brand:'Brembo',unit:'طقم',price:280,stock:4,minStock:5,supplier:'شركة الجبر',partNo:'BRK-PAD'},
+    {id:'PRT006',name:'إطار 205/55 R16',category:'إطارات',brand:'Bridgestone',unit:'قطعة',price:420,stock:3,minStock:8,supplier:'معرض الإطارات',partNo:'TYR-205'},
+    {id:'PRT007',name:'شمعة إشعال',category:'محرك',brand:'NGK',unit:'قطعة',price:35,stock:100,minStock:40,supplier:'مؤسسة النصر',partNo:'SPK-PLG'},
+    {id:'PRT008',name:'سائل تبريد',category:'زيوت',brand:'Prestone',unit:'لتر',price:30,stock:45,minStock:20,supplier:'شركة اليامي',partNo:'CLT-PRE'},
+  ],
+  workOrders: [
+    {id:'WO001',requestId:'REQ001',vehicleId:'VEH001',technicianId:'TECH001',technicianName:'محمود أحمد',startDate:'2025-01-11',endDate:'2025-01-12',parts:[{partId:'PRT001',qty:4,price:25},{partId:'PRT002',qty:1,price:45}],labor:150,status:'closed',notes:'تم بنجاح'},
+    {id:'WO002',requestId:'REQ002',vehicleId:'VEH003',technicianId:'TECH002',technicianName:'علي حسن',startDate:'2025-01-21',endDate:null,parts:[],labor:0,status:'open',notes:'جاري الفحص'},
+  ],
+  suppliers: [
+    {id:'SUP001',name:'شركة الجبر للسيارات',contact:'0112345678',email:'jabr@auto.com',address:'الرياض - الصناعية',category:'قطع غيار عامة',rating:5},
+    {id:'SUP002',name:'مؤسسة النصر',contact:'0113456789',email:'nasr@parts.com',address:'الرياض - طريق الملك فهد',category:'فلاتر وزيوت',rating:4},
+    {id:'SUP003',name:'شركة اليامي',contact:'0114567890',email:'yami@auto.com',address:'جدة - الكورنيش',category:'كهرباء وبطاريات',rating:4},
+    {id:'SUP004',name:'معرض الإطارات الحديث',contact:'0115678901',email:'tires@modern.com',address:'الرياض - الدائري الشرقي',category:'إطارات',rating:3},
+  ],
+  technicians: [
+    {id:'TECH001',name:'محمود أحمد',specialty:'محرك وناقل حركة',phone:'0561234567',status:'available'},
+    {id:'TECH002',name:'علي حسن',specialty:'كهرباء وإلكترونيات',phone:'0562345678',status:'busy'},
+    {id:'TECH003',name:'سعد النمر',specialty:'هيكل وتكييف',phone:'0563456789',status:'available'},
+  ]
+};
+
+// =============================================
+// HELPERS
+// =============================================
+const STATUS = {
+  pending:{label:'قيد الانتظار',color:'#F59E0B',bg:'rgba(245,158,11,0.15)'},
+  'in-progress':{label:'جاري التنفيذ',color:'#3B82F6',bg:'rgba(59,130,246,0.15)'},
+  completed:{label:'مكتمل',color:'#10B981',bg:'rgba(16,185,129,0.15)'},
+  cancelled:{label:'ملغي',color:'#EF4444',bg:'rgba(239,68,68,0.15)'},
+  active:{label:'نشط',color:'#10B981',bg:'rgba(16,185,129,0.15)'},
+  maintenance:{label:'في الصيانة',color:'#F59E0B',bg:'rgba(245,158,11,0.15)'},
+  open:{label:'مفتوح',color:'#3B82F6',bg:'rgba(59,130,246,0.15)'},
+  closed:{label:'مغلق',color:'#10B981',bg:'rgba(16,185,129,0.15)'},
+  available:{label:'متاح',color:'#10B981',bg:'rgba(16,185,129,0.15)'},
+  busy:{label:'مشغول',color:'#F59E0B',bg:'rgba(245,158,11,0.15)'},
+};
+const PRIORITY = {low:{label:'منخفضة',color:'#6B7280'},medium:{label:'متوسطة',color:'#F59E0B'},high:{label:'عالية',color:'#EF4444'},critical:{label:'حرجة',color:'#7C3AED'}};
+
+function genId(p){return p+Date.now().toString().slice(-6)}
+function fDate(d){return d?new Date(d).toLocaleDateString('ar-SA',{year:'numeric',month:'short',day:'numeric'}):'-'}
+function fCur(n){return Number(n).toLocaleString('ar-SA')+' ر.س'}
+function badge(status,size){const s=STATUS[status]||{label:status,color:'#94A3B8',bg:'#2D3148'};return`<span class="badge" style="background:${s.bg};color:${s.color};${size?'font-size:'+size+'px':''}">${s.label}</span>`}
+function getName(arr,id){const f=arr.find(x=>x.id===id);return f?f.name:'-'}
+function stars(n){return'★'.repeat(n)+'☆'.repeat(5-n)}
+
+function toast(msg,type='success'){
+  const el=document.getElementById('toast');
+  el.textContent=(type==='success'?'✓ ':'✗ ')+msg;
+  el.style.background=type==='success'?'#10B981':type==='error'?'#EF4444':'#F59E0B';
+  el.style.color='#fff';
+  el.classList.remove('hidden');
+  setTimeout(()=>el.classList.add('hidden'),3000);
+}
+function openModal(html){document.getElementById('modal-body').innerHTML=html;document.getElementById('modal-overlay').classList.remove('hidden')}
+function closeModal(){document.getElementById('modal-overlay').classList.add('hidden')}
+function toggleSidebar(){document.getElementById('sidebar').style.display=document.getElementById('sidebar').style.display==='none'?'':'none'}
+
+let currentPage='dashboard';
+const PAGE_TITLES={dashboard:'⊞ لوحة التحكم',requests:'🔧 طلبات الصيانة',vehicles:'🚗 السيارات',workorders:'📋 أوامر العمل',parts:'⚙️ قطع الغيار',employees:'👤 الموظفون',suppliers:'🏭 الموردون',technicians:'👨‍🔧 الفنيون',reports:'📊 التقارير'};
+
+function navigate(page){
+  currentPage=page;
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  const nav=document.getElementById('nav-'+page);
+  if(nav)nav.classList.add('active');
+  document.getElementById('page-title').textContent=PAGE_TITLES[page]||page;
+  updateBadges();
+  render();
+}
+
+function updateBadges(){
+  const pending=DB.requests.filter(r=>r.status==='pending').length;
+  const lowStock=DB.parts.filter(p=>p.stock<=p.minStock).length;
+  const br=document.getElementById('badge-requests');
+  if(br){br.textContent=pending;br.style.display=pending>0?'':'none'}
+  const bp=document.getElementById('badge-parts');
+  if(bp){bp.textContent=lowStock;bp.style.display=lowStock>0?'':'none'}
+}
+
+function render(){
+  const el=document.getElementById('content');
+  if(!el)return;
+  switch(currentPage){
+    case'dashboard': el.innerHTML=renderDashboard();break;
+    case'requests':  el.innerHTML=renderRequests();break;
+    case'vehicles':  el.innerHTML=renderVehicles();break;
+    case'workorders':el.innerHTML=renderWorkOrders();break;
+    case'parts':     el.innerHTML=renderParts();break;
+    case'employees': el.innerHTML=renderEmployees();break;
+    case'suppliers': el.innerHTML=renderSuppliers();break;
+    case'technicians':el.innerHTML=renderTechnicians();break;
+    case'reports':   el.innerHTML=renderReports();break;
+  }
+}
+
+// =============================================
+// DASHBOARD
+// =============================================
+function renderDashboard(){
+  const total=DB.requests.length;
+  const pending=DB.requests.filter(r=>r.status==='pending').length;
+  const inprog=DB.requests.filter(r=>r.status==='in-progress').length;
+  const done=DB.requests.filter(r=>r.status==='completed').length;
+  const lowStock=DB.parts.filter(p=>p.stock<=p.minStock).length;
+  const inMaint=DB.vehicles.filter(v=>v.status==='maintenance').length;
+  const totalCost=DB.workOrders.reduce((s,wo)=>s+wo.parts.reduce((a,p)=>a+p.qty*p.price,0)+wo.labor,0);
+
+  const stats=[
+    {label:'إجمالي الطلبات',val:total,sub:`${pending} قيد الانتظار`,color:'#3B82F6',icon:'📋'},
+    {label:'جاري التنفيذ',val:inprog,sub:`${done} مكتمل`,color:'#FF6B2B',icon:'🔧'},
+    {label:'سيارات في الصيانة',val:inMaint,sub:`من ${DB.vehicles.length} سيارة`,color:'#F59E0B',icon:'🚗'},
+    {label:'تنبيهات المخزون',val:lowStock,sub:'قطعة تحتاج توريد',color:'#EF4444',icon:'⚠️'},
+    {label:'إجمالي تكاليف الصيانة',val:fCur(totalCost),sub:'تكلفة فعلية',color:'#10B981',icon:'💰'},
+  ];
+
+  const recentReqs=[...DB.requests].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5);
+  const lowParts=DB.parts.filter(p=>p.stock<=p.minStock);
+
+  return`
+  <div class="grid g-auto mb20">
+    ${stats.map(s=>`
+    <div class="stat-card">
+      <div class="stat-bar" style="background:${s.color}"></div>
+      <div class="fs24 mb8">${s.icon}</div>
+      <div style="font-size:${typeof s.val==='string'?18:30}px;font-weight:900;color:${s.color}">${s.val}</div>
+      <div style="font-size:14px;font-weight:700;margin-top:4px">${s.label}</div>
+      <div class="gray fs11 mt12">${s.sub}</div>
+    </div>`).join('')}
+  </div>
+
+  <div class="grid g2 mb20" style="gap:20px">
+    <div class="card p20">
+      <div class="flex-between mb16">
+        <div class="section-title" style="margin-bottom:0">أحدث طلبات الصيانة</div>
+        <button class="btn btn-secondary btn-sm" onclick="navigate('requests')">عرض الكل</button>
+      </div>
+      ${recentReqs.map(r=>{
+        const v=DB.vehicles.find(x=>x.id===r.vehicleId);
+        const e=DB.employees.find(x=>x.id===r.employeeId);
+        const pr=PRIORITY[r.priority]||{label:r.priority,color:'#64748B'};
+        return`<div style="padding:10px 0;border-bottom:1px solid #1E2235;display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-size:13px;font-weight:600">${r.type}</div>
+            <div class="gray fs11">${e?e.name:'-'} • ${v?v.make+' '+v.model:'-'}</div>
+          </div>
+          <div style="text-align:left">
+            ${badge(r.status,10)}
+            <div style="font-size:10px;color:${pr.color};font-weight:700;margin-top:3px">${pr.label}</div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div class="card p20">
+      <div class="flex-between mb16">
+        <div class="section-title" style="margin-bottom:0">تنبيهات المخزون</div>
+        <button class="btn btn-secondary btn-sm" onclick="navigate('parts')">عرض الكل</button>
+      </div>
+      ${lowParts.length===0?'<div style="text-align:center;padding:30px;color:#64748B"><div style="font-size:32px">✅</div><div>المخزون كافٍ</div></div>':
+      lowParts.map(p=>`
+      <div class="pulse" style="padding:10px 0;border-bottom:1px solid #1E2235;display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-size:13px;font-weight:600">${p.name}</div>
+          <div class="gray fs11">${p.brand} • ${p.supplier}</div>
+        </div>
+        <div style="text-align:left">
+          <div style="font-size:15px;font-weight:900;color:${p.stock===0?'#EF4444':'#F59E0B'}">${p.stock} ${p.unit}</div>
+          <div class="gray fs11">الحد: ${p.minStock}</div>
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>
+
+  <div class="card p20">
+    <div class="section-title">حالة المركبات</div>
+    <div class="grid g-auto-card" style="gap:12px">
+      ${DB.vehicles.map(v=>{
+        const owner=DB.employees.find(e=>e.id===v.ownerId);
+        return`<div style="background:#0F1117;border-radius:10px;padding:14px;border:1px solid ${v.status==='maintenance'?'rgba(245,158,11,0.35)':'#2D3148'}">
+          <div class="flex-between mb8">
+            <div class="fs20">🚗</div>
+            ${badge(v.status,10)}
+          </div>
+          <div style="font-size:14px;font-weight:800">${v.make} ${v.model} ${v.year}</div>
+          <div class="orange fw7 fs12 mb8">${v.plate}</div>
+          <div class="gray fs11">المالك: ${owner?owner.name:'-'}</div>
+          <div class="gray fs11">العداد: ${Number(v.km).toLocaleString()} كم</div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+// =============================================
+// REQUESTS
+// =============================================
+let reqFilter='all';
+function renderRequests(){
+  const filters=['all','pending','in-progress','completed','cancelled'];
+  const counts={all:DB.requests.length};
+  filters.slice(1).forEach(f=>counts[f]=DB.requests.filter(r=>r.status===f).length);
+  const list=reqFilter==='all'?DB.requests:DB.requests.filter(r=>r.status===reqFilter);
+
+  return`
+  <div class="flex mb20" style="flex-wrap:wrap;gap:8px">
+    <button class="btn btn-primary" onclick="openAddRequest()">+ طلب صيانة جديد</button>
+    ${filters.map(f=>`<button class="btn ${reqFilter===f?'btn-primary':'btn-secondary'} btn-sm" onclick="setReqFilter('${f}')">
+      ${f==='all'?'الكل':STATUS[f]?.label} <span style="background:rgba(255,255,255,0.2);border-radius:10px;padding:1px 7px;font-size:10px">${counts[f]||0}</span>
+    </button>`).join('')}
+  </div>
+
+  <div class="card">
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr>
+          <th>رقم الطلب</th><th>السيارة</th><th>الموظف</th><th>نوع الصيانة</th><th>الأولوية</th><th>التاريخ</th><th>الحالة</th><th>الإجراءات</th>
+        </tr></thead>
+        <tbody>
+          ${list.length===0?`<tr><td colspan="8" style="text-align:center;padding:40px;color:#64748B">لا توجد طلبات</td></tr>`:
+          list.map(req=>{
+            const v=DB.vehicles.find(x=>x.id===req.vehicleId);
+            const e=DB.employees.find(x=>x.id===req.employeeId);
+            const pr=PRIORITY[req.priority]||{label:req.priority,color:'#64748B'};
+            return`<tr>
+              <td class="orange fw7 fs12">${req.id}</td>
+              <td>${v?v.make+' '+v.model:'-'}<div class="gray fs11">${v?v.plate:''}</div></td>
+              <td>${e?e.name:'-'}<div class="gray fs11">${e?e.dept:''}</div></td>
+              <td>${req.type}</td>
+              <td><span style="color:${pr.color};font-weight:700;font-size:12px">● ${pr.label}</span></td>
+              <td class="gray fs12">${fDate(req.date)}</td>
+              <td>${badge(req.status)}</td>
+              <td>
+                <div class="flex" style="gap:5px">
+                  <button class="btn btn-secondary btn-sm" onclick="viewRequest('${req.id}')">عرض</button>
+                  ${req.status==='pending'?`<button class="btn btn-success btn-sm" onclick="updateReqStatus('${req.id}','in-progress')">بدء</button>`:''}
+                  ${req.status==='in-progress'?`<button class="btn btn-success btn-sm" onclick="updateReqStatus('${req.id}','completed')">إتمام</button>`:''}
+                  ${req.status==='pending'?`<button class="btn btn-danger btn-sm" onclick="deleteReq('${req.id}')">حذف</button>`:''}
+                </div>
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function setReqFilter(f){reqFilter=f;render()}
+
+function openAddRequest(){
+  const vOpts=DB.vehicles.map(v=>{const o=DB.employees.find(e=>e.id===v.ownerId);return`<option value="${v.id}">${v.make} ${v.model} - ${v.plate} (${o?o.name:''})</option>`}).join('');
+  openModal(`
+  <h2>🔧 طلب صيانة جديد</h2>
+  <div class="form-field"><label class="lbl">السيارة *</label><select class="inp" id="r-veh">${vOpts}</select></div>
+  <div class="form-field"><label class="lbl">نوع الصيانة *</label>
+    <select class="inp" id="r-type">
+      ${['صيانة دورية','إصلاح عطل','فحص دوري','تغيير إطارات','كهرباء','تكييف','هيكل وطلاء','أخرى'].map(t=>`<option>${t}</option>`).join('')}
+    </select>
+  </div>
+  <div class="form-field"><label class="lbl">الأولوية</label>
+    <select class="inp" id="r-priority">
+      <option value="low">منخفضة</option><option value="medium" selected>متوسطة</option><option value="high">عالية</option><option value="critical">حرجة</option>
+    </select>
+  </div>
+  <div class="form-field"><label class="lbl">وصف المشكلة *</label><textarea class="inp" id="r-desc" rows="3" placeholder="اكتب وصفاً تفصيلياً..."></textarea></div>
+  <div class="flex mt20"><button class="btn btn-primary" onclick="submitAddRequest()">إرسال الطلب</button><button class="btn btn-secondary" onclick="closeModal()">إلغاء</button></div>
+  `);
+}
+
+function submitAddRequest(){
+  const vehicleId=document.getElementById('r-veh').value;
+  const type=document.getElementById('r-type').value;
+  const priority=document.getElementById('r-priority').value;
+  const desc=document.getElementById('r-desc').value.trim();
+  if(!desc){toast('يرجى وصف المشكلة','error');return}
+  const v=DB.vehicles.find(x=>x.id===vehicleId);
+  DB.requests.push({id:genId('REQ'),vehicleId,employeeId:v?v.ownerId:'',type,description:desc,priority,status:'pending',date:new Date().toISOString().split('T')[0],completedDate:null,notes:''});
+  DB.vehicles=DB.vehicles.map(x=>x.id===vehicleId?{...x,status:'maintenance'}:x);
+  closeModal();toast('تم إضافة طلب الصيانة');render();updateBadges();
+}
+
+function updateReqStatus(id,status){
+  DB.requests=DB.requests.map(r=>{
+    if(r.id!==id)return r;
+    const u={...r,status};
+    if(status==='completed'){u.completedDate=new Date().toISOString().split('T')[0];DB.vehicles=DB.vehicles.map(v=>v.id===r.vehicleId?{...v,status:'active'}:v)}
+    return u;
+  });
+  toast('تم تحديث حالة الطلب');render();updateBadges();
+}
+
+function deleteReq(id){
+  DB.requests=DB.requests.filter(r=>r.id!==id);
+  toast('تم حذف الطلب');render();updateBadges();
+}
+
+function viewRequest(id){
+  const req=DB.requests.find(r=>r.id===id);if(!req)return;
+  const v=DB.vehicles.find(x=>x.id===req.vehicleId);
+  const e=DB.employees.find(x=>x.id===req.employeeId);
+  const pr=PRIORITY[req.priority]||{label:req.priority,color:'#64748B'};
+  openModal(`
+  <h2>📋 تفاصيل الطلب ${req.id}</h2>
+  ${badge(req.status)}
+  <div style="margin-top:16px">
+  ${[['السيارة',v?v.make+' '+v.model:'-'],['رقم اللوحة',v?v.plate:'-'],['الموظف',e?e.name:'-'],['القسم',e?e.dept:'-'],['نوع الصيانة',req.type],['الأولوية',`<span style="color:${pr.color};font-weight:700">${pr.label}</span>`],['تاريخ الطلب',fDate(req.date)],['تاريخ الإتمام',fDate(req.completedDate)]].map(([k,v])=>`
+  <div style="display:flex;gap:12px;padding:9px 0;border-bottom:1px solid #2D3148">
+    <span class="gray fs12" style="min-width:120px">${k}:</span>
+    <span style="font-size:13px;font-weight:600">${v}</span>
+  </div>`).join('')}
+  </div>
+  <div style="margin-top:14px"><div class="lbl">وصف المشكلة</div><div class="dark-box gray fs12">${req.description||'—'}</div></div>
+  ${req.notes?`<div style="margin-top:12px"><div class="lbl">ملاحظات الفني</div><div style="background:rgba(16,185,129,0.07);border:1px solid rgba(16,185,129,0.2);border-radius:8px;padding:12px;font-size:13px;color:#10B981">${req.notes}</div></div>`:''}
+  <button class="btn btn-secondary mt20" onclick="closeModal()">إغلاق</button>`);
+}
+
+// =============================================
+// VEHICLES
+// =============================================
+function renderVehicles(){
+  return`
+  <div class="flex-between mb20">
+    <div class="flex" style="gap:10px">
+      ${['all','active','maintenance'].map(s=>{const cnt=s==='all'?DB.vehicles.length:DB.vehicles.filter(v=>v.status===s).length;return`<div style="background:#1A1D27;border:1px solid #2D3148;border-radius:8px;padding:6px 14px;font-size:12px">${s==='all'?'الكل':STATUS[s]?.label}: <strong class="orange">${cnt}</strong></div>`}).join('')}
+    </div>
+    <button class="btn btn-primary" onclick="openAddVehicle()">+ إضافة سيارة</button>
+  </div>
+  <div class="grid g-auto-card" style="gap:16px">
+    ${DB.vehicles.map(v=>{
+      const owner=DB.employees.find(e=>e.id===v.ownerId);
+      const vReqs=DB.requests.filter(r=>r.vehicleId===v.id);
+      return`<div class="card p20" style="border-color:${v.status==='maintenance'?'rgba(245,158,11,0.35)':'#2D3148'}">
+        <div class="flex-between mb16">
+          <div class="fs32">🚗</div>
+          ${badge(v.status)}
+        </div>
+        <div style="font-size:17px;font-weight:800">${v.make} ${v.model}</div>
+        <div class="orange fw7 fs12 mb16">${v.plate}</div>
+        <div class="grid g2 gap8">
+          ${[['السنة',v.year],['اللون',v.color],['المالك',owner?owner.name:'-'],['القسم',owner?owner.dept:'-'],['العداد',Number(v.km).toLocaleString()+' كم'],['الطلبات',vReqs.length+' طلب']].map(([k,val])=>`
+          <div class="dark-box"><div class="gray fs11">${k}</div><div style="font-size:12px;font-weight:700;margin-top:2px">${val}</div></div>`).join('')}
+        </div>
+        <button class="btn btn-danger btn-sm mt12" onclick="deleteVehicle('${v.id}')">حذف</button>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function openAddVehicle(){
+  const eOpts=DB.employees.map(e=>`<option value="${e.id}">${e.name} - ${e.dept}</option>`).join('');
+  openModal(`
+  <h2>🚗 إضافة سيارة جديدة</h2>
+  <div class="form-row">
+    <div class="form-field"><label class="lbl">رقم اللوحة *</label><input class="inp" id="v-plate" placeholder="أ ب ج 1234"></div>
+    <div class="form-field"><label class="lbl">الشركة المصنعة *</label><input class="inp" id="v-make" placeholder="تويوتا"></div>
+    <div class="form-field"><label class="lbl">الموديل</label><input class="inp" id="v-model" placeholder="كامري"></div>
+    <div class="form-field"><label class="lbl">سنة الصنع</label><input class="inp" id="v-year" type="number" placeholder="2023"></div>
+    <div class="form-field"><label class="lbl">اللون</label><input class="inp" id="v-color" placeholder="أبيض"></div>
+    <div class="form-field"><label class="lbl">العداد (كم)</label><input class="inp" id="v-km" type="number" placeholder="0"></div>
+  </div>
+  <div class="form-field"><label class="lbl">المالك *</label><select class="inp" id="v-owner"><option value="">-- اختر الموظف --</option>${eOpts}</select></div>
+  <div class="flex mt20"><button class="btn btn-primary" onclick="submitAddVehicle()">حفظ</button><button class="btn btn-secondary" onclick="closeModal()">إلغاء</button></div>`);
+}
+
+function submitAddVehicle(){
+  const plate=document.getElementById('v-plate').value.trim();
+  const make=document.getElementById('v-make').value.trim();
+  const ownerId=document.getElementById('v-owner').value;
+  if(!plate||!make||!ownerId){toast('يرجى تعبئة الحقول الإلزامية','error');return}
+  DB.vehicles.push({id:genId('VEH'),plate,make,model:document.getElementById('v-model').value,year:document.getElementById('v-year').value,color:document.getElementById('v-color').value,ownerId,km:document.getElementById('v-km').value||'0',status:'active'});
+  closeModal();toast('تم إضافة السيارة');render();
+}
+
+function deleteVehicle(id){DB.vehicles=DB.vehicles.filter(v=>v.id!==id);toast('تم حذف السيارة');render()}
+
+// =============================================
+// WORK ORDERS
+// =============================================
+let woParts=[];
+function renderWorkOrders(){
+  return`
+  <div class="flex-between mb20">
+    <span class="gray fs12">إجمالي أوامر العمل: <strong class="orange">${DB.workOrders.length}</strong></span>
+    <button class="btn btn-primary" onclick="openAddWO()">+ إنشاء أمر عمل</button>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:16px">
+    ${DB.workOrders.length===0?'<div style="text-align:center;padding:60px;color:#64748B">لا توجد أوامر عمل</div>':
+    DB.workOrders.map(wo=>{
+      const req=DB.requests.find(r=>r.id===wo.requestId);
+      const v=DB.vehicles.find(x=>x.id===wo.vehicleId);
+      const pCost=wo.parts.reduce((s,p)=>s+p.qty*p.price,0);
+      const total=pCost+wo.labor;
+      return`<div class="card p20">
+        <div class="flex-between mb16">
+          <div>
+            <div class="orange fw7 fs11">${wo.id}</div>
+            <div style="font-size:16px;font-weight:800">${req?req.type:'أمر عمل'}</div>
+            <div class="gray fs12">${v?v.make+' '+v.model:'-'} • ${v?v.plate:''}</div>
+          </div>
+          <div style="text-align:left">
+            ${badge(wo.status)}
+            <div style="font-size:22px;font-weight:900;color:#FF6B2B;margin-top:6px">${fCur(total)}</div>
+            <div class="gray fs10">إجمالي التكلفة</div>
+          </div>
+        </div>
+        <div class="grid g4 gap10 mb16">
+          ${[['الفني',wo.technicianName],['تاريخ البدء',fDate(wo.startDate)],['تاريخ الإغلاق',wo.endDate?fDate(wo.endDate):'-'],['أجر العمل',fCur(wo.labor)]].map(([k,val])=>`
+          <div class="dark-box"><div class="gray fs10">${k}</div><div style="font-size:12px;font-weight:700">${val}</div></div>`).join('')}
+        </div>
+        ${wo.parts.length>0?`<div class="mb16"><div class="lbl mb8">القطع المستخدمة</div><div class="flex" style="flex-wrap:wrap;gap:8px">
+          ${wo.parts.map(p=>{const pt=DB.parts.find(x=>x.id===p.partId);return`<span style="background:#0F1117;border:1px solid #2D3148;border-radius:6px;padding:5px 10px;font-size:11px">${pt?pt.name:'قطعة'} × ${p.qty} = ${fCur(p.qty*p.price)}</span>`}).join('')}
+        </div></div>`:''}
+        ${wo.notes?`<div class="gray fs12" style="font-style:italic">ملاحظات: ${wo.notes}</div>`:''}
+        ${wo.status==='open'?`<button class="btn btn-success mt12" onclick="closeWO('${wo.id}')">✓ إغلاق أمر العمل</button>`:''}
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function openAddWO(){
+  woParts=[];
+  const rOpts=DB.requests.filter(r=>r.status==='pending').map(r=>{const v=DB.vehicles.find(x=>x.id===r.vehicleId);return`<option value="${r.id}">${r.id} - ${r.type} (${v?v.make+' '+v.model:''})</option>`}).join('');
+  const tOpts=DB.technicians.filter(t=>t.status==='available').map(t=>`<option value="${t.id}">${t.name} - ${t.specialty}</option>`).join('');
+  const pOpts=DB.parts.filter(p=>p.stock>0).map(p=>`<option value="${p.id}" data-price="${p.price}">${p.name} (متاح: ${p.stock})</option>`).join('');
+  openModal(`
+  <h2>📋 إنشاء أمر عمل</h2>
+  <div class="form-field"><label class="lbl">طلب الصيانة *</label><select class="inp" id="wo-req"><option value="">-- اختر الطلب --</option>${rOpts}</select></div>
+  <div class="form-field"><label class="lbl">الفني المسؤول *</label><select class="inp" id="wo-tech"><option value="">-- اختر الفني --</option>${tOpts}</select></div>
+  <div class="form-field"><label class="lbl">أجر العمل (ر.س)</label><input class="inp" id="wo-labor" type="number" placeholder="0"></div>
+  <div class="form-field">
+    <div class="flex-between mb8"><label class="lbl" style="margin:0">القطع المستخدمة</label><button class="btn btn-secondary btn-sm" onclick="addWOPart('${pOpts.replace(/'/g,"\\'")}')">+ إضافة قطعة</button></div>
+    <div id="wo-parts-list"></div>
+  </div>
+  <div class="form-field"><label class="lbl">ملاحظات</label><textarea class="inp" id="wo-notes" rows="2"></textarea></div>
+  <div class="flex mt20"><button class="btn btn-primary" onclick="submitAddWO()">إنشاء</button><button class="btn btn-secondary" onclick="closeModal()">إلغاء</button></div>`);
+}
+
+function addWOPart(pOpts){
+  woParts.push({partId:'',qty:1,price:0});
+  renderWOParts(pOpts);
+}
+
+function renderWOParts(pOpts){
+  const el=document.getElementById('wo-parts-list');if(!el)return;
+  el.innerHTML=woParts.map((p,i)=>`
+  <div class="flex mb8">
+    <select class="inp" onchange="setWOPart(${i},'partId',this.value,this.selectedOptions[0]?.dataset?.price)"><option value="">-- اختر القطعة --</option>${pOpts}</select>
+    <input class="inp" type="number" style="width:80px;flex-shrink:0" value="${p.qty}" min="1" onchange="setWOPart(${i},'qty',this.value)">
+    <button class="btn btn-danger" style="flex-shrink:0;padding:5px 10px" onclick="removeWOPart(${i})">✕</button>
+  </div>`).join('');
+}
+
+let _lastPOpts='';
+function addWOPartBtn(){addWOPart(_lastPOpts)}
+function setWOPart(i,field,val,price){woParts[i][field]=field==='qty'?Number(val):val;if(price)woParts[i].price=Number(price)}
+function removeWOPart(i){woParts.splice(i,1);renderWOParts(_lastPOpts)}
+
+function submitAddWO(){
+  const reqId=document.getElementById('wo-req').value;
+  const techId=document.getElementById('wo-tech').value;
+  if(!reqId||!techId){toast('يرجى اختيار الطلب والفني','error');return}
+  const req=DB.requests.find(r=>r.id===reqId);
+  const tech=DB.technicians.find(t=>t.id===techId);
+  const labor=Number(document.getElementById('wo-labor').value)||0;
+  const notes=document.getElementById('wo-notes').value;
+  const wo={id:genId('WO'),requestId:reqId,vehicleId:req?req.vehicleId:'',technicianId:techId,technicianName:tech?tech.name:'',startDate:new Date().toISOString().split('T')[0],endDate:null,parts:[...woParts.filter(p=>p.partId)],labor,status:'open',notes};
+  // deduct stock
+  DB.parts=DB.parts.map(p=>{const u=wo.parts.find(x=>x.partId===p.id);return u?{...p,stock:Math.max(0,p.stock-u.qty)}:p});
+  DB.workOrders.push(wo);
+  DB.requests=DB.requests.map(r=>r.id===reqId?{...r,status:'in-progress'}:r);
+  DB.technicians=DB.technicians.map(t=>t.id===techId?{...t,status:'busy'}:t);
+  closeModal();toast('تم إنشاء أمر العمل');render();updateBadges();
+}
+
+function closeWO(id){
+  const wo=DB.workOrders.find(w=>w.id===id);if(!wo)return;
+  DB.workOrders=DB.workOrders.map(w=>w.id===id?{...w,status:'closed',endDate:new Date().toISOString().split('T')[0]}:w);
+  DB.requests=DB.requests.map(r=>r.id===wo.requestId?{...r,status:'completed',completedDate:new Date().toISOString().split('T')[0]}:r);
+  DB.vehicles=DB.vehicles.map(v=>v.id===wo.vehicleId?{...v,status:'active'}:v);
+  DB.technicians=DB.technicians.map(t=>t.id===wo.technicianId?{...t,status:'available'}:t);
+  toast('تم إغلاق أمر العمل');render();updateBadges();
+}
+
+// =============================================
+// PARTS
+// =============================================
+let partsSearch='';
+function renderParts(){
+  const list=partsSearch?DB.parts.filter(p=>p.name.includes(partsSearch)||p.brand.includes(partsSearch)||p.category.includes(partsSearch)):DB.parts;
+  const low=DB.parts.filter(p=>p.stock<=p.minStock).length;
+  return`
+  <div class="flex mb20" style="flex-wrap:wrap">
+    <input class="inp" style="max-width:280px" placeholder="🔍 بحث..." value="${partsSearch}" oninput="partsSearch=this.value;render()">
+    <button class="btn btn-primary" onclick="openAddPart()">+ إضافة قطعة</button>
+    <div style="margin-right:auto;display:flex;gap:10px">
+      <div style="background:#1A1D27;border:1px solid #2D3148;border-radius:8px;padding:6px 14px;font-size:12px">مخزون منخفض: <strong class="red">${low}</strong></div>
+      <div style="background:#1A1D27;border:1px solid #2D3148;border-radius:8px;padding:6px 14px;font-size:12px">إجمالي القطع: <strong class="orange">${DB.parts.length}</strong></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>رقم القطعة</th><th>الاسم</th><th>التصنيف</th><th>الماركة</th><th>المورد</th><th>السعر</th><th>المخزون</th><th>الحد الأدنى</th><th>الحالة</th><th>تعديل</th></tr></thead>
+        <tbody>
+          ${list.map(p=>{
+            const isLow=p.stock<=p.minStock;
+            return`<tr ${isLow?'class="low-stock-row"':''}>
+              <td class="gray fs11" style="font-family:monospace">${p.partNo}</td>
+              <td style="font-weight:600">${p.name}</td>
+              <td><span class="tag">${p.category}</span></td>
+              <td class="fs12">${p.brand}</td>
+              <td class="gray fs11">${p.supplier}</td>
+              <td class="green fw7">${fCur(p.price)}</td>
+              <td><span style="font-size:16px;font-weight:900;color:${isLow?'#EF4444':'#E2E8F0'}" ${isLow?'class="pulse"':''}>${p.stock}</span> <span class="gray fs11">${p.unit}</span></td>
+              <td class="gray fs12">${p.minStock} ${p.unit}</td>
+              <td>${isLow?`<span class="badge" style="background:rgba(239,68,68,0.15);color:#EF4444">منخفض</span>`:`<span class="badge" style="background:rgba(16,185,129,0.15);color:#10B981">كافٍ</span>`}</td>
+              <td><div class="flex gap8">
+                <button class="btn btn-sm" style="background:rgba(16,185,129,0.15);color:#10B981;padding:3px 12px;font-size:15px" onclick="adjustStock('${p.id}',10)">+</button>
+                <button class="btn btn-sm" style="background:rgba(239,68,68,0.15);color:#EF4444;padding:3px 12px;font-size:15px" onclick="adjustStock('${p.id}',-1)">−</button>
+              </div></td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function adjustStock(id,delta){DB.parts=DB.parts.map(p=>p.id===id?{...p,stock:Math.max(0,p.stock+delta)}:p);render();updateBadges()}
+
+function openAddPart(){
+  const sOpts=DB.suppliers.map(s=>`<option>${s.name}</option>`).join('');
+  openModal(`
+  <h2>⚙️ إضافة قطعة غيار</h2>
+  <div class="form-row">
+    <div class="form-field"><label class="lbl">اسم القطعة *</label><input class="inp" id="p-name"></div>
+    <div class="form-field"><label class="lbl">رقم القطعة</label><input class="inp" id="p-no" placeholder="OIL-5W30"></div>
+    <div class="form-field"><label class="lbl">التصنيف</label>
+      <select class="inp" id="p-cat">${['زيوت','فلاتر','فرامل','كهرباء','إطارات','محرك','هيكل','تكييف','أخرى'].map(c=>`<option>${c}</option>`).join('')}</select>
+    </div>
+    <div class="form-field"><label class="lbl">الماركة</label><input class="inp" id="p-brand"></div>
+    <div class="form-field"><label class="lbl">الوحدة</label>
+      <select class="inp" id="p-unit">${['قطعة','لتر','كغ','طقم','متر'].map(u=>`<option>${u}</option>`).join('')}</select>
+    </div>
+    <div class="form-field"><label class="lbl">السعر (ر.س) *</label><input class="inp" id="p-price" type="number" placeholder="0"></div>
+    <div class="form-field"><label class="lbl">الكمية</label><input class="inp" id="p-stock" type="number" placeholder="0"></div>
+    <div class="form-field"><label class="lbl">الحد الأدنى</label><input class="inp" id="p-min" type="number" placeholder="5"></div>
+  </div>
+  <div class="form-field"><label class="lbl">المورد</label><select class="inp" id="p-sup"><option value="">-- اختر --</option>${sOpts}</select></div>
+  <div class="flex mt20"><button class="btn btn-primary" onclick="submitAddPart()">حفظ</button><button class="btn btn-secondary" onclick="closeModal()">إلغاء</button></div>`);
+}
+
+function submitAddPart(){
+  const name=document.getElementById('p-name').value.trim();
+  const price=document.getElementById('p-price').value;
+  if(!name||!price){toast('يرجى تعبئة الحقول الإلزامية','error');return}
+  DB.parts.push({id:genId('PRT'),name,partNo:document.getElementById('p-no').value,category:document.getElementById('p-cat').value,brand:document.getElementById('p-brand').value,unit:document.getElementById('p-unit').value,price:Number(price),stock:Number(document.getElementById('p-stock').value)||0,minStock:Number(document.getElementById('p-min').value)||5,supplier:document.getElementById('p-sup').value});
+  closeModal();toast('تم إضافة القطعة');render();updateBadges();
+}
+
+// =============================================
+// EMPLOYEES
+// =============================================
+function renderEmployees(){
+  return`
+  <div class="flex-between mb20">
+    <span class="gray fs12">إجمالي الموظفين: <strong class="orange">${DB.employees.length}</strong></span>
+    <button class="btn btn-primary" onclick="openAddEmp()">+ إضافة موظف</button>
+  </div>
+  <div class="grid g-auto-card" style="gap:16px">
+    ${DB.employees.map(emp=>{
+      const empV=DB.vehicles.filter(v=>v.ownerId===emp.id);
+      const empR=DB.requests.filter(r=>r.employeeId===emp.id);
+      return`<div class="card p20">
+        <div class="flex mb16">
+          <div style="width:48px;height:48px;background:linear-gradient(135deg,#FF6B2B,#FF8C42);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:#fff;flex-shrink:0">${emp.name.charAt(0)}</div>
+          <div><div style="font-size:15px;font-weight:800">${emp.name}</div><div class="orange fs12">${emp.dept}</div></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:14px">
+          <div class="gray fs12">📞 ${emp.phone}</div>
+          <div class="gray fs12">✉️ ${emp.email}</div>
+        </div>
+        <div class="grid g2 gap8 mb12">
+          <div class="dark-box" style="text-align:center"><div style="font-size:22px;font-weight:900;color:#FF6B2B">${empV.length}</div><div class="gray fs10">سيارة</div></div>
+          <div class="dark-box" style="text-align:center"><div style="font-size:22px;font-weight:900;color:#3B82F6">${empR.length}</div><div class="gray fs10">طلب صيانة</div></div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="deleteEmp('${emp.id}')">حذف</button>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function openAddEmp(){
+  openModal(`
+  <h2>👤 إضافة موظف جديد</h2>
+  <div class="form-field"><label class="lbl">الاسم الكامل *</label><input class="inp" id="e-name"></div>
+  <div class="form-field"><label class="lbl">القسم *</label>
+    <select class="inp" id="e-dept">${['تقنية المعلومات','الموارد البشرية','المالية','المشتريات','الإدارة العامة','العمليات','أخرى'].map(d=>`<option>${d}</option>`).join('')}</select>
+  </div>
+  <div class="form-field"><label class="lbl">رقم الجوال</label><input class="inp" id="e-phone" placeholder="05xxxxxxxx"></div>
+  <div class="form-field"><label class="lbl">البريد الإلكتروني</label><input class="inp" id="e-email" type="email"></div>
+  <div class="flex mt20"><button class="btn btn-primary" onclick="submitAddEmp()">حفظ</button><button class="btn btn-secondary" onclick="closeModal()">إلغاء</button></div>`);
+}
+
+function submitAddEmp(){
+  const name=document.getElementById('e-name').value.trim();
+  const dept=document.getElementById('e-dept').value;
+  if(!name){toast('يرجى إدخال الاسم','error');return}
+  DB.employees.push({id:genId('EMP'),name,dept,phone:document.getElementById('e-phone').value,email:document.getElementById('e-email').value,status:'active'});
+  closeModal();toast('تم إضافة الموظف');render();
+}
+
+function deleteEmp(id){DB.employees=DB.employees.filter(e=>e.id!==id);toast('تم الحذف');render()}
+
+// =============================================
+// SUPPLIERS
+// =============================================
+function renderSuppliers(){
+  return`
+  <div class="flex-between mb20">
+    <span class="gray fs12">إجمالي الموردين: <strong class="orange">${DB.suppliers.length}</strong></span>
+    <button class="btn btn-primary" onclick="openAddSup()">+ إضافة مورد</button>
+  </div>
+  <div class="grid g-auto-card" style="gap:16px">
+    ${DB.suppliers.map(sup=>{
+      const supParts=DB.parts.filter(p=>p.supplier===sup.name||p.supplier.includes(sup.name.split(' ')[0]));
+      return`<div class="card p20">
+        <div class="flex-between mb12">
+          <div class="fs32">🏭</div>
+          <div style="color:#F59E0B;font-size:14px">${stars(sup.rating)}</div>
+        </div>
+        <div style="font-size:16px;font-weight:800 mb4">${sup.name}</div>
+        <span class="tag orange mb12" style="margin-bottom:10px;display:inline-block">${sup.category}</span>
+        <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:10px">
+          <div class="gray fs12">📞 ${sup.contact}</div>
+          <div class="gray fs12">✉️ ${sup.email}</div>
+          <div class="gray fs12">📍 ${sup.address}</div>
+          <div class="gray fs12" style="margin-top:6px">قطع مرتبطة: <strong class="orange">${supParts.length}</strong></div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="deleteSup('${sup.id}')">حذف</button>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function openAddSup(){
+  openModal(`
+  <h2>🏭 إضافة مورد</h2>
+  <div class="form-field"><label class="lbl">اسم المورد *</label><input class="inp" id="s-name"></div>
+  <div class="form-row">
+    <div class="form-field"><label class="lbl">رقم التواصل</label><input class="inp" id="s-phone"></div>
+    <div class="form-field"><label class="lbl">البريد الإلكتروني</label><input class="inp" id="s-email" type="email"></div>
+  </div>
+  <div class="form-field"><label class="lbl">العنوان</label><input class="inp" id="s-addr"></div>
+  <div class="form-field"><label class="lbl">تصنيف البضاعة</label><input class="inp" id="s-cat" placeholder="فلاتر وزيوت"></div>
+  <div class="form-field"><label class="lbl">التقييم</label>
+    <div class="flex gap8" id="star-row">
+      ${[1,2,3,4,5].map(n=>`<button class="btn btn-sm" id="star-${n}" style="background:#2D3148;color:#64748B;font-size:18px;padding:4px 12px" onclick="setStar(${n})">★</button>`).join('')}
+    </div>
+  </div>
+  <div class="flex mt20"><button class="btn btn-primary" onclick="submitAddSup()">حفظ</button><button class="btn btn-secondary" onclick="closeModal()">إلغاء</button></div>`);
+  setStar(3);
+}
+
+let supRating=3;
+function setStar(n){
+  supRating=n;
+  for(let i=1;i<=5;i++){
+    const b=document.getElementById('star-'+i);
+    if(b){b.style.background=i<=n?'#F59E0B':'#2D3148';b.style.color=i<=n?'#fff':'#64748B'}
+  }
+}
+
+function submitAddSup(){
+  const name=document.getElementById('s-name').value.trim();
+  if(!name){toast('يرجى إدخال اسم المورد','error');return}
+  DB.suppliers.push({id:genId('SUP'),name,contact:document.getElementById('s-phone').value,email:document.getElementById('s-email').value,address:document.getElementById('s-addr').value,category:document.getElementById('s-cat').value,rating:supRating});
+  closeModal();toast('تم إضافة المورد');render();
+}
+
+function deleteSup(id){DB.suppliers=DB.suppliers.filter(s=>s.id!==id);toast('تم الحذف');render()}
+
+// =============================================
+// TECHNICIANS
+// =============================================
+function renderTechnicians(){
+  return`
+  <div class="flex-between mb20">
+    <div class="flex gap10">
+      <div style="background:#1A1D27;border:1px solid #2D3148;border-radius:8px;padding:6px 14px;font-size:12px">متاح: <strong class="green">${DB.technicians.filter(t=>t.status==='available').length}</strong></div>
+      <div style="background:#1A1D27;border:1px solid #2D3148;border-radius:8px;padding:6px 14px;font-size:12px">مشغول: <strong class="yellow">${DB.technicians.filter(t=>t.status==='busy').length}</strong></div>
+    </div>
+    <button class="btn btn-primary" onclick="openAddTech()">+ إضافة فني</button>
+  </div>
+  <div class="grid g-auto-card" style="gap:16px">
+    ${DB.technicians.map(tech=>{
+      const st=STATUS[tech.status];
+      const activeWOs=DB.workOrders.filter(wo=>wo.technicianId===tech.id&&wo.status==='open');
+      return`<div class="card p20" style="border-color:${tech.status==='available'?'rgba(16,185,129,0.3)':'#2D3148'}">
+        <div class="flex-between mb12">
+          <div style="width:52px;height:52px;background:#0F1117;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;border:2px solid ${st.color}">👨‍🔧</div>
+          ${badge(tech.status)}
+        </div>
+        <div style="font-size:16px;font-weight:800">${tech.name}</div>
+        <div class="orange fs12 mb12">${tech.specialty}</div>
+        <div class="gray fs12 mb12">📞 ${tech.phone}</div>
+        <div class="gray fs12" style="margin-bottom:14px">أوامر عمل نشطة: <strong class="blue">${activeWOs.length}</strong></div>
+        <div class="flex gap8">
+          <button class="btn btn-sm" style="background:${tech.status==='available'?'rgba(245,158,11,0.15)':'rgba(16,185,129,0.15)'};color:${tech.status==='available'?'#F59E0B':'#10B981'}" onclick="toggleTech('${tech.id}')">${tech.status==='available'?'تعيين كمشغول':'تعيين كمتاح'}</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteTech('${tech.id}')">حذف</button>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function openAddTech(){
+  openModal(`
+  <h2>👨‍🔧 إضافة فني</h2>
+  <div class="form-field"><label class="lbl">الاسم الكامل *</label><input class="inp" id="t-name"></div>
+  <div class="form-field"><label class="lbl">التخصص</label>
+    <select class="inp" id="t-spec">${['محرك وناقل حركة','كهرباء وإلكترونيات','هيكل وطلاء','تكييف','فرامل وتعليق','إطارات وموازنة','عام'].map(s=>`<option>${s}</option>`).join('')}</select>
+  </div>
+  <div class="form-field"><label class="lbl">رقم الجوال</label><input class="inp" id="t-phone"></div>
+  <div class="flex mt20"><button class="btn btn-primary" onclick="submitAddTech()">حفظ</button><button class="btn btn-secondary" onclick="closeModal()">إلغاء</button></div>`);
+}
+
+function submitAddTech(){
+  const name=document.getElementById('t-name').value.trim();
+  if(!name){toast('يرجى إدخال الاسم','error');return}
+  DB.technicians.push({id:genId('TECH'),name,specialty:document.getElementById('t-spec').value,phone:document.getElementById('t-phone').value,status:'available'});
+  closeModal();toast('تم إضافة الفني');render();
+}
+
+function toggleTech(id){DB.technicians=DB.technicians.map(t=>t.id===id?{...t,status:t.status==='available'?'busy':'available'}:t);render()}
+function deleteTech(id){DB.technicians=DB.technicians.filter(t=>t.id!==id);toast('تم الحذف');render()}
+
+// =============================================
+// REPORTS
+// =============================================
+function renderReports(){
+  const totalPartsVal=DB.parts.reduce((s,p)=>s+p.stock*p.price,0);
+  const totalCost=DB.workOrders.reduce((s,wo)=>s+wo.parts.reduce((a,p)=>a+p.qty*p.price,0)+wo.labor,0);
+  const doneRate=DB.requests.length?Math.round(DB.requests.filter(r=>r.status==='completed').length/DB.requests.length*100):0;
+  const avgCost=DB.workOrders.length?totalCost/DB.workOrders.length:0;
+
+  const byType={};DB.requests.forEach(r=>{byType[r.type]=(byType[r.type]||0)+1});
+  const byStatus={};DB.requests.forEach(r=>{byStatus[r.status]=(byStatus[r.status]||0)+1});
+  const byCat={};DB.parts.forEach(p=>{byCat[p.category]=(byCat[p.category]||0)+p.stock*p.price});
+
+  const bar=(pct,color)=>`<div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div>`;
+
+  return`
+  <div class="grid g-auto mb20">
+    ${[
+      {label:'قيمة المخزون الكلية',val:fCur(totalPartsVal),color:'#3B82F6',icon:'📦'},
+      {label:'تكاليف الصيانة الكلية',val:fCur(totalCost),color:'#FF6B2B',icon:'💰'},
+      {label:'معدل إتمام الطلبات',val:doneRate+'%',color:'#10B981',icon:'✅'},
+      {label:'متوسط تكلفة أمر العمل',val:fCur(avgCost),color:'#F59E0B',icon:'📊'},
+    ].map(k=>`<div class="stat-card" style="text-align:center">
+      <div class="stat-bar" style="background:${k.color}"></div>
+      <div class="fs32 mb8">${k.icon}</div>
+      <div style="font-size:20px;font-weight:900;color:${k.color}">${k.val}</div>
+      <div class="gray fs12 mt12">${k.label}</div>
+    </div>`).join('')}
+  </div>
+
+  <div class="grid g3 mb20" style="gap:20px">
+    <div class="card p20">
+      <div class="section-title">الطلبات حسب النوع</div>
+      ${Object.entries(byType).map(([t,n])=>{const pct=Math.round(n/DB.requests.length*100);return`
+      <div class="mb16"><div class="flex-between mb8"><span class="fs12">${t}</span><strong class="orange">${n}</strong></div>${bar(pct,'linear-gradient(90deg,#FF6B2B,#FF8C42)')}</div>`}).join('')}
+    </div>
+    <div class="card p20">
+      <div class="section-title">الطلبات حسب الحالة</div>
+      ${Object.entries(byStatus).map(([st,n])=>{const s=STATUS[st];const pct=Math.round(n/DB.requests.length*100);return`
+      <div class="mb16"><div class="flex-between mb8"><span class="fs12">${s?s.label:st}</span><strong style="color:${s?s.color:'#94A3B8'}">${n}</strong></div>${bar(pct,s?s.color:'#94A3B8')}</div>`}).join('')}
+    </div>
+    <div class="card p20">
+      <div class="section-title">قيمة المخزون بالتصنيف</div>
+      ${Object.entries(byCat).sort(([,a],[,b])=>b-a).map(([cat,val])=>{const pct=totalPartsVal?Math.round(val/totalPartsVal*100):0;return`
+      <div class="mb16"><div class="flex-between mb8"><span class="fs12">${cat}</span><strong class="green fs11">${fCur(val)}</strong></div>${bar(pct,'linear-gradient(90deg,#10B981,#34D399)')}</div>`}).join('')}
+    </div>
+  </div>
+
+  <div class="card p20">
+    <div class="section-title">ملخص أوامر العمل</div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>رقم الأمر</th><th>الفني</th><th>السيارة</th><th>تكلفة القطع</th><th>أجر العمل</th><th>الإجمالي</th><th>الحالة</th></tr></thead>
+        <tbody>
+          ${DB.workOrders.map(wo=>{
+            const v=DB.vehicles.find(x=>x.id===wo.vehicleId);
+            const pCost=wo.parts.reduce((s,p)=>s+p.qty*p.price,0);
+            return`<tr>
+              <td class="orange fw7 fs12">${wo.id}</td>
+              <td>${wo.technicianName}</td>
+              <td>${v?v.make+' '+v.model:'-'}</td>
+              <td>${fCur(pCost)}</td>
+              <td>${fCur(wo.labor)}</td>
+              <td style="font-size:14px;font-weight:900;color:#FF6B2B">${fCur(pCost+wo.labor)}</td>
+              <td>${badge(wo.status)}</td>
+            </tr>`;
+          }).join('')}
+          <tr style="background:#13151F">
+            <td colspan="5" style="font-weight:700;color:#94A3B8;text-align:left;padding:12px 14px">الإجمالي الكلي</td>
+            <td style="font-size:16px;font-weight:900;color:#FF6B2B;padding:12px 14px">${fCur(totalCost)}</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+// =============================================
+// INIT
+// =============================================
+document.getElementById('today-date').textContent=new Date().toLocaleDateString('ar-SA',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+navigate('dashboard');
+</script>
+</body>
+</html>
